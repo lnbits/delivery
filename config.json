@@ -1,0 +1,227 @@
+{
+  "id": "delivery",
+  "name": "Delivery",
+  "short_description": "Configure shipping regions and methods and quote by weight.",
+  "tile": "/delivery/static/assets/icon.png",
+  "version": "0.1.0",
+  "min_lnbits_version": "1.7.1",
+  "extension_type": "wasm",
+  "license": "MIT",
+  "contributors": [
+    {
+      "name": "LNbits community",
+      "uri": "https://t.me/lnbits",
+      "role": "Emotional support"
+    }
+  ],
+  "wasm": {
+    "module": "wasm/delivery.wasm",
+    "wit": "wasm/delivery.wit",
+    "world": "delivery",
+    "exports": [
+      {
+        "name": "get-settings",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "update-settings",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "currencies",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "create-region",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "list-regions",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "get-region",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "update-region",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-region",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "create-method",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "list-methods",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "get-method",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "update-method",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-method",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "available",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "quote",
+        "visibility": "authenticated",
+        "sync": true
+      }
+    ]
+  },
+  "ui_routes": [
+    {
+      "path": "/delivery",
+      "entrypoint": "ui/index.html",
+      "auth": "user"
+    }
+  ],
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/settings",
+      "export": "get-settings",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "PUT",
+      "path": "/settings",
+      "export": "update-settings",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/currencies",
+      "export": "currencies",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/regions",
+      "export": "create-region",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/regions/paginated",
+      "export": "list-regions",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/regions/{region_id}",
+      "export": "get-region",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "PUT",
+      "path": "/regions/{region_id}",
+      "export": "update-region",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "DELETE",
+      "path": "/regions/{region_id}",
+      "export": "delete-region",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/methods",
+      "export": "create-method",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/methods/paginated",
+      "export": "list-methods",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/methods/{method_id}",
+      "export": "get-method",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "PUT",
+      "path": "/methods/{method_id}",
+      "export": "update-method",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "DELETE",
+      "path": "/methods/{method_id}",
+      "export": "delete-method",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/get_regions",
+      "export": "available",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/calculate_price",
+      "export": "quote",
+      "auth": "user",
+      "response_mode": "http"
+    }
+  ],
+  "permissions": [
+    {
+      "id": "ext.storage.read",
+      "description": "Read your shipping rules, methods and settings."
+    },
+    {
+      "id": "ext.storage.write",
+      "description": "Manage your shipping rules, methods and settings."
+    },
+    {
+      "id": "utils.basic",
+      "description": "List currencies supported by LNbits."
+    }
+  ]
+}

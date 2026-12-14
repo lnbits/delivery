@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "description": "Create Delivery storage.",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": "settings",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        },
+        {
+          "name": "available_regions",
+          "type": "string",
+          "list": true
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "op": "create_table",
+      "table": "regions",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "regions",
+          "type": "string",
+          "list": true
+        },
+        {
+          "name": "price",
+          "type": "number"
+        },
+        {
+          "name": "price_per_g",
+          "type": "number"
+        },
+        {
+          "name": "weight_threshold",
+          "type": "integer"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "op": "create_table",
+      "table": "methods",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "regions",
+          "type": "string",
+          "list": true
+        },
+        {
+          "name": "cost_percentage",
+          "type": "number"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    }
+  ]
+}

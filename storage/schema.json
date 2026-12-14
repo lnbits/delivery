@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "tables": {
+    "settings": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        },
+        {
+          "name": "available_regions",
+          "type": "string",
+          "list": true
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    "regions": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "regions",
+          "type": "string",
+          "list": true
+        },
+        {
+          "name": "price",
+          "type": "number"
+        },
+        {
+          "name": "price_per_g",
+          "type": "number"
+        },
+        {
+          "name": "weight_threshold",
+          "type": "integer"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    },
+    "methods": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "regions",
+          "type": "string",
+          "list": true
+        },
+        {
+          "name": "cost_percentage",
+          "type": "number"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    }
+  }
+}

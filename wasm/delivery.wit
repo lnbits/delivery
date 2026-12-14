@@ -1,0 +1,47 @@
+package lnbits:extension;
+
+interface host {
+  record page-request {
+    table: string, filters-json: string, search: string, search-fields: list<string>,
+    sort-by: string, descending: bool, limit: u32, offset: u32
+  }
+  record page { rows-json: string, total: u64 }
+  record key { table: string, id: string }
+  record row { data-json: option<string> }
+  record write { table: string, data-json: string }
+  record done { ok: bool }
+  record prefix { prefix: string }
+  record identifier { id: string }
+  record time { timestamp: u64 }
+  storage-get-paginated: func(request: page-request) -> page;
+  storage-get: func(request: key) -> row;
+  storage-set: func(request: write) -> done;
+  storage-delete: func(request: key) -> done;
+  now: func() -> time;
+  random-id: func(request: prefix) -> identifier;
+}
+
+interface utils-currencies {
+  record currency-list { currencies: list<string> }
+  list-currencies: func() -> currency-list;
+}
+
+world delivery {
+  import host;
+  import utils-currencies;
+  export get-settings: func(input: string) -> string;
+  export update-settings: func(input: string) -> string;
+  export currencies: func(input: string) -> string;
+  export create-region: func(input: string) -> string;
+  export list-regions: func(input: string) -> string;
+  export get-region: func(input: string) -> string;
+  export update-region: func(input: string) -> string;
+  export delete-region: func(input: string) -> string;
+  export create-method: func(input: string) -> string;
+  export list-methods: func(input: string) -> string;
+  export get-method: func(input: string) -> string;
+  export update-method: func(input: string) -> string;
+  export delete-method: func(input: string) -> string;
+  export available: func(input: string) -> string;
+  export quote: func(input: string) -> string;
+}
