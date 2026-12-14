@@ -1,0 +1,24 @@
+body.body--light,
+body.body--dark {
+  background: transparent;
+}
+#delivery {
+  padding: 24px;
+}
+@media (max-width: 599px) {
+  #delivery {
+    padding-inline: 16px;
+  }
+}
+/* The desktop drawer takes 230px from the full-width Quasar page. */
+@media (min-width: 1210px) and (max-width: 1439px) {
+  #delivery > .row > .col-lg-7 {
+    width: 58.3333%;
+  }
+  #delivery > .row > .col-lg-5 {
+    width: 41.6667%;
+  }
+}
+.q-table__container {
+  max-width: 100%;
+}
