@@ -225,6 +225,18 @@ mod tests {
         );
     }
     #[test]
+    fn reassignment_uses_current_region_ownership() {
+        let (_, mut input, _) = example();
+        let other = json!({"id":"other","regions":["Asia"]});
+        let rows = [input.clone(), other];
+        input["regions"] = json!(["Europe", "Asia"]);
+        assert_eq!(
+            region(&input, &rows, "a").unwrap_err(),
+            "Region already assigned."
+        );
+        assert!(region(&input, &rows[..1], "a").is_ok());
+    }
+    #[test]
     fn round_components_independently() {
         let (s, r, m) = example();
         let input = json!({"region":"Europe","weight":20,"method":"Fast"});

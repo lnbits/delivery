@@ -17,21 +17,21 @@ macro_rules! routes {
 }
 
 routes! {
-    get_settings(_v)=>200, settings();
+    get_settings(_v)=>200, settings(None);
     update_settings(v)=>200, update_settings(v);
     currencies(_v)=>200, Ok(json!({"currencies":utils_currencies::list_currencies().currencies}));
     create_region(v)=>201, save("regions",v,None);
     update_region(v)=>201, save("regions",v,Some(label(&v["regionId"])?));
-    get_region(v)=>200, get("regions",label(&v["regionId"])?);
+    get_region(v)=>200, get("regions",label(&v["regionId"])?,None);
     delete_region(v)=>200, remove("regions",label(&v["regionId"])?);
-    list_regions(v)=>200, page("regions",v);
+    list_regions(v)=>200, page("regions",v,None);
     create_method(v)=>201, save("methods",v,None);
     update_method(v)=>200, save("methods",v,Some(label(&v["methodId"])?));
-    get_method(v)=>200, get("methods",label(&v["methodId"])?);
+    get_method(v)=>200, get("methods",label(&v["methodId"])?,None);
     delete_method(v)=>200, remove("methods",label(&v["methodId"])?);
-    list_methods(v)=>200, page("methods",v);
-    available(_v)=>200, Ok(json!({"regions":all("regions")?,"methods":all("methods")?,"available_regions":settings()?["available_regions"]}));
-    quote(v)=>200, pricing::quote(v,&settings()?,&all("regions")?,&all("methods")?);
+    list_methods(v)=>200, page("methods",v,None);
+    available(_v)=>200, Ok(json!({"regions":all("regions",None)?,"methods":all("methods",None)?,"available_regions":settings(None)?["available_regions"]}));
+    quote(v)=>200, pricing::quote(v,&settings(None)?,&all("regions",None)?,&all("methods",None)?);
 }
 
 fn request(raw: String, status: u16, handler: impl FnOnce(&Value) -> Result<Value>) -> String {
@@ -47,8 +47,8 @@ fn request(raw: String, status: u16, handler: impl FnOnce(&Value) -> Result<Valu
     .to_string()
 }
 
-fn settings() -> Result<Value> {
-    if let Some(row) = all("settings")?.pop() {
+fn settings(tx: Option<&str>) -> Result<Value> {
+    if let Some(row) = all("settings", tx)?.pop() {
         return Ok(row);
     }
     Ok(json!({"currency":"sat","available_regions":pricing::DEFAULTS}))
@@ -56,35 +56,43 @@ fn settings() -> Result<Value> {
 
 fn update_settings(input: &Value) -> Result<Value> {
     let mut row = pricing::settings(input, &utils_currencies::list_currencies().currencies)?;
-    row["id"] = settings()?.get("id").cloned().unwrap_or_else(new_id);
-    row["updated_at"] = json!(host::now().timestamp);
-    put("settings", row)
+    transaction(|tx| {
+        row["id"] = settings(Some(tx))?
+            .get("id")
+            .cloned()
+            .unwrap_or_else(new_id);
+        row["updated_at"] = json!(host::now().timestamp);
+        put("settings", row, tx)
+    })
 }
 
 fn save(table: &str, input: &Value, existing: Option<&str>) -> Result<Value> {
-    let now = json!(host::now().timestamp);
-    let (id, created) = match existing {
-        Some(id) => (json!(id), get(table, id)?["created_at"].clone()),
-        None => (new_id(), now.clone()),
-    };
-    let regions = all("regions")?;
-    let mut row = if table == "regions" {
-        pricing::region(input, &regions, label(&id)?)?
-    } else {
-        pricing::method(input, &regions)?
-    };
-    row["id"] = id;
-    row["created_at"] = created;
-    row["updated_at"] = now;
-    put(table, row)
+    transaction(|tx| {
+        let now = json!(host::now().timestamp);
+        let (id, created) = match existing {
+            Some(id) => (json!(id), get(table, id, Some(tx))?["created_at"].clone()),
+            None => (new_id(), now.clone()),
+        };
+        let regions = all("regions", Some(tx))?;
+        let mut row = if table == "regions" {
+            pricing::region(input, &regions, label(&id)?)?
+        } else {
+            pricing::method(input, &regions)?
+        };
+        row["id"] = id;
+        row["created_at"] = created;
+        row["updated_at"] = now;
+        put(table, row, tx)
+    })
 }
 
 fn new_id() -> Value {
     json!(host::random_id(&host::Prefix { prefix: "d".into() }).id)
 }
 
-fn put(table: &str, row: Value) -> Result<Value> {
+fn put(table: &str, row: Value, tx: &str) -> Result<Value> {
     if !host::storage_set(&host::Write {
+        tx_id: Some(tx.into()),
         table: table.into(),
         data_json: row.to_string(),
     })
@@ -95,8 +103,9 @@ fn put(table: &str, row: Value) -> Result<Value> {
     Ok(row)
 }
 
-fn get(table: &str, id: &str) -> Result<Value> {
+fn get(table: &str, id: &str, tx: Option<&str>) -> Result<Value> {
     let data = host::storage_get(&host::Key {
+        tx_id: tx.map(str::to_owned),
         table: table.into(),
         id: id.into(),
     })
@@ -106,21 +115,24 @@ fn get(table: &str, id: &str) -> Result<Value> {
 }
 
 fn remove(table: &str, id: &str) -> Result<Value> {
-    get(table, id)?;
-    if !host::storage_delete(&host::Key {
-        table: table.into(),
-        id: id.into(),
+    transaction(|tx| {
+        get(table, id, Some(tx))?;
+        if !host::storage_delete(&host::Key {
+            tx_id: Some(tx.into()),
+            table: table.into(),
+            id: id.into(),
+        })
+        .ok
+        {
+            return Err("Delete failed.");
+        }
+        Ok(
+            json!({"success":true,"message":if table=="methods"{"Method Deleted"}else{"Regions Deleted"}}),
+        )
     })
-    .ok
-    {
-        return Err("Delete failed.");
-    }
-    Ok(
-        json!({"success":true,"message":if table=="methods"{"Method Deleted"}else{"Regions Deleted"}}),
-    )
 }
 
-fn page(table: &str, input: &Value) -> Result<Value> {
+fn page(table: &str, input: &Value, tx: Option<&str>) -> Result<Value> {
     let fields = match table {
         "regions" => vec![
             "name",
@@ -155,6 +167,7 @@ fn page(table: &str, input: &Value) -> Result<Value> {
         return Err("Limit may not exceed 1000.");
     }
     let page = host::storage_get_paginated(&host::PageRequest {
+        tx_id: tx.map(str::to_owned),
         table: table.into(),
         search: input["search"].as_str().unwrap_or_default().into(),
         search_fields: fields.into_iter().map(String::from).collect(),
@@ -169,12 +182,13 @@ fn page(table: &str, input: &Value) -> Result<Value> {
     Ok(json!({"data":rows,"total":page.total}))
 }
 
-fn all(table: &str) -> Result<Vec<Value>> {
+fn all(table: &str, tx: Option<&str>) -> Result<Vec<Value>> {
     let mut rows = Vec::new();
     loop {
         let mut batch = page(
             table,
             &json!({"limit":"1000","offset":rows.len().to_string(),"sortby":"id"}),
+            tx,
         )?;
         let data = batch["data"].as_array_mut().ok_or("Invalid stored data.")?;
         if data.is_empty() {
@@ -183,6 +197,18 @@ fn all(table: &str) -> Result<Vec<Value>> {
         rows.append(data);
         if rows.len() as u64 >= batch["total"].as_u64().ok_or("Invalid row count.")? {
             return Ok(rows);
+        }
+    }
+}
+
+fn transaction<T>(op: impl FnOnce(&str) -> Result<T>) -> Result<T> {
+    let tx = host::storage_start_transaction();
+    match op(&tx.tx_id) {
+        Ok(value) if host::storage_commit_transaction(&tx).ok => Ok(value),
+        Ok(_) => Err("Storage commit failed."),
+        Err(error) => {
+            host::storage_rollback_transaction(&tx);
+            Err(error)
         }
     }
 }

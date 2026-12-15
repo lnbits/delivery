@@ -9,13 +9,14 @@ Set delivery prices by region, parcel weight and shipping method. Each LNbits ac
 
 ## Compatibility and installation
 
-Use LNbits dev [d6c8ec177a5409874459ceaccc9b675a5bf65cfd](https://github.com/lnbits/lnbits/commit/d6c8ec177a5409874459ceaccc9b675a5bf65cfd), the verified minimum build. The manifest uses its project version 1.7.1. **The released v1.7.1 tag lacks synchronized exports, HTTP response handling and the CSV and theme bridge.** Use this development build until a compatible stable release ships.
+Use LNbits dev [2b9cbbbd4a6a179c1669b3efc7d209251c32fa5d](https://github.com/lnbits/lnbits/commit/2b9cbbbd4a6a179c1669b3efc7d209251c32fa5d), the verified minimum build. The manifest uses its project version 1.7.1. **The released v1.7.1 tag lacks synchronized exports, HTTP response handling and the CSV and theme bridge.** Use this development build until a compatible stable release ships.
 
-Use the installable `delivery-0.1.0.zip` from [Releases](https://github.com/lnbits/delivery/releases) and verify it against the attached `SHA256SUMS`. On the compatible server, use a WASM manifest that references the tested ZIP and checksum. Add that source in server extension settings, select Delivery in Extensions, review permissions, install, activate and enable it for your account. The public development registry entry is pending a compatible version. This is a fresh installation. Existing Python Shipping data stays separate.
+Use the installable `delivery-0.1.1.zip` from [Releases](https://github.com/lnbits/delivery/releases) and verify it against the attached `SHA256SUMS`. On the compatible server, use a WASM manifest that references the tested ZIP and checksum. Add that source in server extension settings, select Delivery in Extensions, review permissions, install, activate and enable it for your account. The public development registry entry is pending a compatible version. This is a fresh installation. Existing Python Shipping data stays separate.
 
 | Permission | Purpose |
 | --- | --- |
 | `ext.storage.read` | Read your private rules and settings |
+| `ext.storage.transaction` | Validate region assignments and method references in the same transaction as the update. |
 | `ext.storage.write` | Create, update and remove shipping records |
 | `utils.basic` | Retrieve the instance’s supported currencies |
 
@@ -54,4 +55,4 @@ The integration target installs the ZIP through a temporary FakeWallet server an
 
 ## Release
 
-Check versions in Cargo, npm and the manifest. Run the checks and review the resulting ZIP and screenshots. After main CI passes, create and push a new matching version tag such as `v0.1.0`. The release job uses the verified workflow artifact and publishes the ZIP, checksum and [release notes](RELEASE.md). Verify the downloaded ZIP with `shasum -a 256 -c SHA256SUMS`. Never replace an existing release or tag.
+Check versions in Cargo, npm and the manifest. Run the checks and review the resulting ZIP and screenshots. After main CI passes, create and push a new matching version tag such as `v0.1.1`. The release job uses the verified workflow artifact and publishes the ZIP, checksum and [release notes](RELEASE.md). Verify the downloaded ZIP with `shasum -a 256 -c SHA256SUMS`. Never replace an existing release or tag.

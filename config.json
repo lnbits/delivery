@@ -3,7 +3,7 @@
   "name": "Delivery",
   "short_description": "Configure shipping regions and methods and quote by weight.",
   "tile": "/delivery/static/assets/icon.png",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "min_lnbits_version": "1.7.1",
   "extension_type": "wasm",
   "license": "MIT",
@@ -14,6 +14,7 @@
       "role": "Emotional support"
     }
   ],
+  "warning": "Requires LNbits dev 2b9cbbbd4a6a179c1669b3efc7d209251c32fa5d for storage transactions.",
   "wasm": {
     "module": "wasm/delivery.wasm",
     "wit": "wasm/delivery.wit",
@@ -218,6 +219,10 @@
     {
       "id": "ext.storage.write",
       "description": "Manage your shipping rules, methods and settings."
+    },
+    {
+      "id": "ext.storage.transaction",
+      "description": "Validate region assignments and method references in the same transaction as the update."
     },
     {
       "id": "utils.basic",
