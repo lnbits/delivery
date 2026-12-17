@@ -9,9 +9,9 @@ Set delivery prices by region, parcel weight and shipping method. Each LNbits ac
 
 ## Compatibility and installation
 
-Use LNbits dev [2b9cbbbd4a6a179c1669b3efc7d209251c32fa5d](https://github.com/lnbits/lnbits/commit/2b9cbbbd4a6a179c1669b3efc7d209251c32fa5d), the verified minimum build. The manifest uses its project version 1.7.1. **The released v1.7.1 tag lacks synchronized exports, HTTP response handling and the CSV and theme bridge.** Use this development build until a compatible stable release ships.
+**Requires LNbits 1.8.0-rc1 or later.** Verified against [LNbits core b8e160f74de0118bc2e0e25f7b905000c059d0a8](https://github.com/lnbits/lnbits/commit/b8e160f74de0118bc2e0e25f7b905000c059d0a8). This extension uses core support for transactional updates to shipping rules.
 
-Use the installable `delivery-0.1.1.zip` from [Releases](https://github.com/lnbits/delivery/releases) and verify it against the attached `SHA256SUMS`. On the compatible server, use a WASM manifest that references the tested ZIP and checksum. Add that source in server extension settings, select Delivery in Extensions, review permissions, install, activate and enable it for your account. The public development registry entry is pending a compatible version. This is a fresh installation. Existing Python Shipping data stays separate.
+Use the installable `delivery-0.1.2.zip` from [Releases](https://github.com/lnbits/delivery/releases) and verify it against the attached `SHA256SUMS`. On the compatible server, use a WASM manifest that references the tested ZIP and checksum. Add that source in server extension settings, select Delivery in Extensions, review permissions, install, activate and enable it for your account. The public development registry entry is pending a compatible version. This is a fresh installation. Existing Python Shipping data stays separate.
 
 | Permission | Purpose |
 | --- | --- |
@@ -55,4 +55,4 @@ The integration target installs the ZIP through a temporary FakeWallet server an
 
 ## Release
 
-Check versions in Cargo, npm and the manifest. Run the checks and review the resulting ZIP and screenshots. After main CI passes, create and push a new matching version tag such as `v0.1.1`. The release job uses the verified workflow artifact and publishes the ZIP, checksum and [release notes](RELEASE.md). Verify the downloaded ZIP with `shasum -a 256 -c SHA256SUMS`. Never replace an existing release or tag.
+Check versions in Cargo, npm and the manifest. Run the checks and review the resulting ZIP and screenshots. After main CI passes, create and push a new matching version tag such as `v0.1.2`. The release job uses the verified workflow artifact and publishes the ZIP, checksum and [release notes](RELEASE.md). Verify the downloaded ZIP with `shasum -a 256 -c SHA256SUMS`. Never replace an existing release or tag.
